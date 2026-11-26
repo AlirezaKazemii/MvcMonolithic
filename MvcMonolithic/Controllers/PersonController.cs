@@ -47,11 +47,11 @@ namespace MvcMonolithic.Controllers
 
         #region Detail
         [HttpGet]
-        public async Task<IActionResult> Details(Guid id)
+        public async Task<IActionResult> Details(PersonIdDto personIdDto)
         {
             try
             {
-                var result = await _personApplicationService.GetById(id);
+                var result = await _personApplicationService.GetById(personIdDto.Id);
                 return View(result);
             }
             catch (KeyNotFoundException) { return NotFound(); }
@@ -90,11 +90,11 @@ namespace MvcMonolithic.Controllers
 
         #region Get
         [HttpGet]
-        public async Task<IActionResult> Edit(Guid id)
+        public async Task<IActionResult> Edit(PersonIdDto personIdDto)
         {
             try
             {
-                var person = await _personApplicationService.GetById(id);
+                var person = await _personApplicationService.GetById(personIdDto.Id);
                 return View(new UpdatePersonDto
                 {
                     Id = person.Id,
@@ -129,11 +129,11 @@ namespace MvcMonolithic.Controllers
 
         #region Get
         [HttpGet]
-        public async Task<IActionResult> Delete(Guid id)
+        public async Task<IActionResult> Delete(PersonIdDto personIdDto)
         {
             try
             {
-                var result = await _personApplicationService.GetById(id);
+                var result = await _personApplicationService.GetById(personIdDto.Id);
                 return View(result);
             }
             catch (KeyNotFoundException)

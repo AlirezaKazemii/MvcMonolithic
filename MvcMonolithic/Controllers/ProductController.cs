@@ -39,9 +39,9 @@ public class ProductController : Controller
     #region Details
 
     [HttpGet]
-    public async Task<IActionResult> Details(Guid id)
+    public async Task<IActionResult> Details(ProductIdDto productIdDto)
     {
-        try { return View(await _service.GetById(id)); }
+        try { return View(await _service.GetById(productIdDto.Id)); }
         catch (KeyNotFoundException) { return NotFound(); }
     }
 
@@ -50,11 +50,11 @@ public class ProductController : Controller
     #region Update
 
     [HttpGet]
-    public async Task<IActionResult> Edit(Guid id)
+    public async Task<IActionResult> Edit(ProductIdDto productIdDto)
     {
         try
         {
-            var product = await _service.GetById(id);
+            var product = await _service.GetById(productIdDto.Id);
             return View(new UpdateProductDto { Id = product.Id, ProductName = product.ProductName,
                 ProductDescription = product.ProductDescription, UnitPrice = product.UnitPrice, Quantity = product.Quantity });
         }
@@ -78,9 +78,9 @@ public class ProductController : Controller
     #region Delete
 
     [HttpGet]
-    public async Task<IActionResult> Delete(Guid id)
+    public async Task<IActionResult> Delete(ProductIdDto productIdDto)
     {
-        try { return View(await _service.GetById(id)); }
+        try { return View(await _service.GetById(productIdDto.Id)); }
         catch (KeyNotFoundException) { return NotFound(); }
     }
 
