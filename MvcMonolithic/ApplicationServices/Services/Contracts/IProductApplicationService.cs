@@ -5,24 +5,24 @@ namespace MvcMonolithic.ApplicationServices.Services.Contracts
 {
     public interface IProductApplicationService
     {
-        #region Post
-        Task Post(PostProductDto postProductDto);
+        #region Create()
+        Task Create(CreateProductDto postProductDto);
         #endregion
 
-        #region GetAll
+        #region GetAll()
         Task<IEnumerable<GetProductDto>> GetAll();
         #endregion
 
-        #region GetById
+        #region GetById()
         Task<GetProductByIdDto> GetById(Guid id);
         #endregion
 
-        #region Delete
+        #region Delete()
         Task Delete(DeleteProductDto deleteProductDto);
         #endregion
 
-        #region Put
-        Task Put(PutProductDto putProductDto);
+        #region Update()
+        Task Update(UpdateProductDto putProductDto);
         #endregion
     }
 }

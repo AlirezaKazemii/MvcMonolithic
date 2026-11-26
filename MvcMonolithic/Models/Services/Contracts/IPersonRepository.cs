@@ -1,27 +1,28 @@
-﻿using MvcMonolithic.Models.DomainModels.PersonAggregate;
+using MvcMonolithic.Models.DomainModels.PersonAggregate;
 
 namespace MvcMonolithic.Models.Services.Contracts
 {
     public interface IPersonRepository
     {
-        #region Insert
+        #region Insert()
         Task Insert(Person person);
         #endregion
 
-        #region SelectAll
-        Task<IEnumerable<Person>> SelectAll(); // ?
+        #region SelectAll()
+        Task<IEnumerable<Person>> SelectAll(); 
         #endregion
 
-        #region SelectById
+        #region SelectById()
         Task<Person?> SelectById(Guid id);
         #endregion
 
-        #region Delete
+        #region Delete()
         Task Delete(Person person);
         #endregion
 
-        #region Update
+        #region Update()
         Task Update(Person person);
         #endregion
     }
 }
+

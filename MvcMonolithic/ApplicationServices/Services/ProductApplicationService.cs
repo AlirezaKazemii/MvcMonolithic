@@ -1,4 +1,4 @@
-﻿using MvcMonolithic.ApplicationServices.Dtos.ProductDtos;
+using MvcMonolithic.ApplicationServices.Dtos.ProductDtos;
 using MvcMonolithic.ApplicationServices.Services.Contracts;
 using MvcMonolithic.Models.DomainModels.ProductAggregate;
 using MvcMonolithic.Models.Services.Contracts;
@@ -20,25 +20,25 @@ namespace MvcMonolithic.ApplicationServices.Services
 
         #region Implemention of IPersonApplicationService
 
-        #region Delete
-        public async Task Delete(DeleteProductDto deleteProductDto)
+        #region Create()
+        public async Task Create(CreateProductDto postProductDto)
         {
-            var product = await _productRepository.SelectById(deleteProductDto.Id);
+            var product = new Product
+                (
+                    postProductDto.ProductName,
+                    postProductDto.ProductDescription,
+                    postProductDto.UnitPrice,
+                    postProductDto.Quantity
+                );
 
-            if (product == null)
-                throw new NullReferenceException();
-
-            await _productRepository.Delete(product);
+            await _productRepository.Insert(product);
         }
         #endregion
-
-        #region GetAll
+          
+        #region GetAll()
         public async Task<IEnumerable<GetProductDto>> GetAll()
         {
             var productList = await _productRepository.SelectAll();
-
-            if (productList is null)
-                throw new NullReferenceException();
 
             var productDtoList = new List<GetProductDto>();
 
@@ -59,13 +59,13 @@ namespace MvcMonolithic.ApplicationServices.Services
         }
         #endregion
 
-        #region GetById
+        #region GetById()
         public async Task<GetProductByIdDto> GetById(Guid id)
         {
             var product = await _productRepository.SelectById(id);
 
             if (product is null)
-                throw new NullReferenceException();
+                throw new KeyNotFoundException("Product not found.");
 
             var productDto = new GetProductByIdDto()
             {
@@ -80,28 +80,25 @@ namespace MvcMonolithic.ApplicationServices.Services
         }
         #endregion
 
-        #region Post
-        public async Task Post(PostProductDto postProductDto)
+        #region Delete()
+        public async Task Delete(DeleteProductDto deleteProductDto)
         {
-            var product = new Product
-                (
-                    postProductDto.ProductName,
-                    postProductDto.ProductDescription,
-                    postProductDto.UnitPrice,
-                    postProductDto.Quantity
-                );
+            var product = await _productRepository.SelectById(deleteProductDto.Id);
 
-            await _productRepository.Insert(product);
+            if (product == null)
+                throw new KeyNotFoundException("Product not found.");
+
+            await _productRepository.Delete(product);
         }
         #endregion
 
-        #region Put
-        public async Task Put(PutProductDto putProductDto)
+        #region Update()
+        public async Task Update(UpdateProductDto putProductDto)
         {
             var product = await _productRepository.SelectById(putProductDto.Id);
 
             if (product is null)
-                throw new NullReferenceException();
+                throw new KeyNotFoundException("Product not found.");
 
             product.UpdateProduct(putProductDto.ProductName, putProductDto.ProductDescription, putProductDto.UnitPrice, putProductDto.Quantity);
 

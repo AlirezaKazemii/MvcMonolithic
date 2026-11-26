@@ -1,8 +1,7 @@
 ﻿namespace MvcMonolithic.ApplicationServices.Dtos.PersonDtos
 {
-    public class PutPersonDto
+    public class UpdatePersonResponseDto
     {
-        public Guid Id { get; set; }
         public string FirstName { get; set; }
         public string LastName { get; set; }
     }

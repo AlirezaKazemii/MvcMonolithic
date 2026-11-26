@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using MvcMonolithic.ApplicationServices.Dtos.PersonDtos;
 using MvcMonolithic.ApplicationServices.Services.Contracts;
 
@@ -17,19 +17,24 @@ namespace MvcMonolithic.Controllers
         }
         #endregion
 
-
         #region [-Create-]
 
         #region Post
         [HttpPost]
-        public async Task<IActionResult> Create(PostPersonDto personDto)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(CreatePersonDto personDto)
         {
-            await _personApplicationService.Post(personDto);
-            return View(personDto);
+            if (!ModelState.IsValid)
+                return View(personDto);
+
+            await _personApplicationService.Create(personDto);
+
+            return RedirectToAction("Index");
         }
         #endregion
 
         #region Get
+        [HttpGet]
         public IActionResult Create()
         {
             return View();
@@ -38,17 +43,23 @@ namespace MvcMonolithic.Controllers
 
         #endregion
 
-        #region [-Details-]
+        #region [-Get-]
 
         #region Detail
+        [HttpGet]
         public async Task<IActionResult> Details(Guid id)
         {
-            var result = await _personApplicationService.GetById(id);
-            return View(result);
+            try
+            {
+                var result = await _personApplicationService.GetById(id);
+                return View(result);
+            }
+            catch (KeyNotFoundException) { return NotFound(); }
         }
         #endregion
 
         #region Index
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             var result = await _personApplicationService.GetAll();
@@ -58,22 +69,40 @@ namespace MvcMonolithic.Controllers
 
         #endregion
 
-        #region [-Edit-]
+        #region [-Update-] 
 
         #region Post
         [HttpPost]
-        public async Task<IActionResult> Edit(PutPersonDto personDto)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(UpdatePersonDto personDto)
         {
-            await _personApplicationService.Put(personDto);
-            return View(personDto);
+            if (!ModelState.IsValid)
+                return View(personDto);
+
+            try
+            {
+                await _personApplicationService.Update(personDto);
+                return RedirectToAction("Index");
+            }
+            catch (KeyNotFoundException) { return NotFound(); }
         }
         #endregion
 
         #region Get
+        [HttpGet]
         public async Task<IActionResult> Edit(Guid id)
         {
-            var result = await _personApplicationService.GetById(id);
-            return View(result);
+            try
+            {
+                var person = await _personApplicationService.GetById(id);
+                return View(new UpdatePersonDto
+                {
+                    Id = person.Id,
+                    FirstName = person.FirstName,
+                    LastName = person.LastName
+                });
+            }
+            catch (KeyNotFoundException) { return NotFound(); }
         }
         #endregion
 
@@ -83,23 +112,37 @@ namespace MvcMonolithic.Controllers
 
         #region Post
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(DeletePersonDto deletePersonDto)
         {
-            await _personApplicationService.Delete(deletePersonDto);
-            return RedirectToAction("Index");
+            try
+            {
+                await _personApplicationService.Delete(deletePersonDto);
+                return RedirectToAction("Index");
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
         }
         #endregion
 
         #region Get
+        [HttpGet]
         public async Task<IActionResult> Delete(Guid id)
         {
-            var result = await _personApplicationService.GetById(id);
-            return View(result);
+            try
+            {
+                var result = await _personApplicationService.GetById(id);
+                return View(result);
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
         }
         #endregion
 
         #endregion
-
-
     }
 }

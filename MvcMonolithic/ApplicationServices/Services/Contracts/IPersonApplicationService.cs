@@ -1,28 +1,28 @@
-﻿using MvcMonolithic.ApplicationServices.Dtos.PersonDtos;
+using MvcMonolithic.ApplicationServices.Dtos.PersonDtos;
 
 namespace MvcMonolithic.ApplicationServices.Services.Contracts
 {
     public interface IPersonApplicationService
     {
-        #region Post
-        Task Post(PostPersonDto postPersonDto);
+        #region Create()
+        Task Create(CreatePersonDto postPersonDto);
         #endregion
 
-        #region GetAll
+        #region GetAll()
         Task<IEnumerable<GetPersonDto>> GetAll();
         #endregion
 
-        #region GetById
+        #region GetById()
         Task<GetPersonByIdDto> GetById(Guid id);
         #endregion
 
-        #region Delete
+        #region Delete()
         Task Delete(DeletePersonDto deletePersonDto);
         #endregion
 
-        #region Put
-        Task Put(PutPersonDto putPresonDto);
+        #region Update()
+        Task Update(UpdatePersonDto personDto);
         #endregion
-
     }
 }
+

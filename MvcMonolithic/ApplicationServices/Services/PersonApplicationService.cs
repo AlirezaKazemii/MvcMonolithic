@@ -1,4 +1,4 @@
-﻿using MvcMonolithic.ApplicationServices.Dtos.PersonDtos;
+using MvcMonolithic.ApplicationServices.Dtos.PersonDtos;
 using MvcMonolithic.ApplicationServices.Services.Contracts;
 using MvcMonolithic.Models.DomainModels.PersonAggregate;
 using MvcMonolithic.Models.Services.Contracts;
@@ -20,25 +20,19 @@ namespace MvcMonolithic.ApplicationServices.Services
 
         #region Implemention of IPersonApplicationService
 
-        #region Delete
-        public async Task Delete(DeletePersonDto deletePersonDto)
+        #region Create()
+        public async Task Create(CreatePersonDto postPersonDto)
         {
-            var person = await _personRepository.SelectById(deletePersonDto.Id);
+            var person = new Person(postPersonDto.FirstName, postPersonDto.LastName);
 
-            if (person == null)
-                throw new NullReferenceException();
-
-            await _personRepository.Delete(person);
+            await _personRepository.Insert(person);
         }
         #endregion
-
-        #region GetAll
+               
+        #region GetAll()
         public async Task<IEnumerable<GetPersonDto>> GetAll()
         {
             var personList = await _personRepository.SelectAll();
-
-            if (personList is null)
-                throw new NullReferenceException();
 
             var PersonDtoList = new List<GetPersonDto>();
 
@@ -57,13 +51,13 @@ namespace MvcMonolithic.ApplicationServices.Services
         }
         #endregion
 
-        #region GetById
+        #region GetById()
         public async Task<GetPersonByIdDto> GetById(Guid id)
         {
             var person = await _personRepository.SelectById(id);
 
             if (person is null)
-                throw new NullReferenceException();
+                throw new KeyNotFoundException("Person not found.");
 
             var personDto = new GetPersonByIdDto()
             {
@@ -76,24 +70,27 @@ namespace MvcMonolithic.ApplicationServices.Services
         }
         #endregion
 
-        #region Post
-        public async Task Post(PostPersonDto postPersonDto)
+        #region Delete()
+        public async Task Delete(DeletePersonDto deletePersonDto)
         {
-            var person = new Person(postPersonDto.FirstName, postPersonDto.LastName);
+            var person = await _personRepository.SelectById(deletePersonDto.Id);
 
-            await _personRepository.Insert(person);
+            if (person == null)
+                throw new KeyNotFoundException("Person not found.");
+
+            await _personRepository.Delete(person);
         }
         #endregion
 
-        #region Put
-        public async Task Put(PutPersonDto putPresonDto)
+        #region Update()
+        public async Task Update(UpdatePersonDto personDto)
         {
-            var person = await _personRepository.SelectById(putPresonDto.Id);
+            var person = await _personRepository.SelectById(personDto.Id);
 
             if (person is null)
-                throw new NullReferenceException();
+                throw new KeyNotFoundException("Person not found.");
 
-            person.UpdatePerson(putPresonDto.FirstName, putPresonDto.LastName);
+            person.UpdatePerson(personDto.FirstName, personDto.LastName);
 
             await _personRepository.Update(person);
         }

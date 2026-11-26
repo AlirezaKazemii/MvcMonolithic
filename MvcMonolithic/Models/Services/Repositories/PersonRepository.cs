@@ -1,4 +1,5 @@
-﻿using MvcMonolithic.Models.DomainModels.PersonAggregate;
+using Microsoft.EntityFrameworkCore;
+using MvcMonolithic.Models.DomainModels.PersonAggregate;
 using MvcMonolithic.Models.Services.Contracts;
 
 namespace MvcMonolithic.Models.Services.Repositories
@@ -17,34 +18,46 @@ namespace MvcMonolithic.Models.Services.Repositories
         #endregion
 
         #region implementation of IPersonRepository
-        public async Task Delete(Person person)
-        {
-            _context.Remove(person);
-            _context.SaveChanges();
-        }
 
+        #region Insert()
         public async Task Insert(Person person)
         {
             _context.Add(person);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
         }
+        #endregion
 
+        #region SelectAll()
         public async Task<IEnumerable<Person>> SelectAll()
         {
-            return _context.Persons.ToList();
+            return await _context.Persons.ToListAsync();
         }
+        #endregion
 
+        #region SelectById()
         public async Task<Person?> SelectById(Guid id)
         {
-            return _context.Persons.Find(id);
+            return await _context.Persons.FindAsync(id);
         }
+        #endregion
 
+        #region Delete()
+        public async Task Delete(Person person)
+        {
+            _context.Remove(person);
+            await _context.SaveChangesAsync();
+        }
+        #endregion
+
+        #region Update()
         public async Task Update(Person person)
         {
             _context.Update(person);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
         }
-
+        #endregion
+        
         #endregion
     }
 }
+
