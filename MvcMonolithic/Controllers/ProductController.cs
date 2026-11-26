@@ -2,97 +2,125 @@ using Microsoft.AspNetCore.Mvc;
 using MvcMonolithic.ApplicationServices.Dtos.ProductDtos;
 using MvcMonolithic.ApplicationServices.Services.Contracts;
 
-namespace MvcMonolithic.Controllers;
-
-public class ProductController : Controller
+namespace MvcMonolithic.Controllers
 {
-    #region Private Fields
-    private readonly IProductApplicationService _service;
-    #endregion
-
-    #region Constructor
-    public ProductController(IProductApplicationService service) => _service = service;
-    #endregion
-
-    #region Get
-
-    [HttpGet]
-    public async Task<IActionResult> Index() => View(await _service.GetAll());
-
-    #endregion
-
-    #region Create
-
-    [HttpGet]
-    public IActionResult Create() => View();
-
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(CreateProductDto model)
+    public class ProductController : Controller
     {
-        if (!ModelState.IsValid) return View(model);
-        await _service.Create(model);
-        return RedirectToAction(nameof(Index));
-    }
+        #region Private Fields
+        private readonly IProductApplicationService _productApplicationService;
+        #endregion
 
-    #endregion
-
-    #region Details
-
-    [HttpGet]
-    public async Task<IActionResult> Details(ProductIdDto productIdDto)
-    {
-        try { return View(await _service.GetById(productIdDto.Id)); }
-        catch (KeyNotFoundException) { return NotFound(); }
-    }
-
-    #endregion
-
-    #region Update
-
-    [HttpGet]
-    public async Task<IActionResult> Edit(ProductIdDto productIdDto)
-    {
-        try
+        #region Constructor
+        public ProductController(IProductApplicationService productApplicationService)
         {
-            var product = await _service.GetById(productIdDto.Id);
-            return View(new UpdateProductDto { Id = product.Id, ProductName = product.ProductName,
-                ProductDescription = product.ProductDescription, UnitPrice = product.UnitPrice, Quantity = product.Quantity });
+            _productApplicationService = productApplicationService;
         }
-        catch (KeyNotFoundException) { return NotFound(); }
-    }
+        #endregion
 
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(UpdateProductDto model)
-    {
-        if (!ModelState.IsValid) return View(model);
-        try
+        #region [-Create-]
+
+        #region Post
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(CreateProductDto productDto)
         {
-            await _service.Update(model);
-            return RedirectToAction(nameof(Index));
+            if (!ModelState.IsValid)
+                return View(productDto);
+
+            await _productApplicationService.Create(productDto);
+            return RedirectToAction("Index");
         }
-        catch (KeyNotFoundException) { return NotFound(); }
-    }
+        #endregion
 
-    #endregion
-
-    #region Delete
-
-    [HttpGet]
-    public async Task<IActionResult> Delete(ProductIdDto productIdDto)
-    {
-        try { return View(await _service.GetById(productIdDto.Id)); }
-        catch (KeyNotFoundException) { return NotFound(); }
-    }
-
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(DeleteProductDto model)
-    {
-        try
+        #region Get
+        [HttpGet]
+        public IActionResult Create()
         {
-            await _service.Delete(model);
-            return RedirectToAction(nameof(Index));
+            return View();
         }
-        catch (KeyNotFoundException) { return NotFound(); }
+        #endregion
+
+        #endregion
+
+        #region [-Get-]
+
+        #region Details
+        [HttpGet]
+        public async Task<IActionResult> Details(ProductIdDto productIdDto)
+        {
+            var result = await _productApplicationService.GetById(productIdDto.Id);
+            return View(result);
+        }
+        #endregion
+
+        #region Index
+        [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            var result = await _productApplicationService.GetAll();
+            return View(result);
+        }
+        #endregion
+
+        #endregion
+
+        #region [-Update-]
+
+        #region Post
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(UpdateProductDto productDto)
+        {
+            if (!ModelState.IsValid)
+                return View(productDto);
+
+            await _productApplicationService.Update(productDto);
+            return RedirectToAction("Index");
+        }
+        #endregion
+
+        #region Get
+        [HttpGet]
+        public async Task<IActionResult> Edit(ProductIdDto productIdDto)
+        {
+            var result = await _productApplicationService.GetById(productIdDto.Id);
+
+            var model = new UpdateProductDto
+            {
+                Id = result.Id,
+                ProductName = result.ProductName,
+                ProductDescription = result.ProductDescription,
+                UnitPrice = result.UnitPrice,
+                Quantity = result.Quantity
+            };
+
+            return View(model);
+        }
+        #endregion
+
+        #endregion
+
+        #region [-Delete-]
+
+        #region Post
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(DeleteProductDto deleteProductDto)
+        {
+            await _productApplicationService.Delete(deleteProductDto);
+            return RedirectToAction("Index");
+        }
+        #endregion
+
+        #region Get
+        [HttpGet]
+        public async Task<IActionResult> Delete(ProductIdDto productIdDto)
+        {
+            var result = await _productApplicationService.GetById(productIdDto.Id);
+            return View(result);
+        }
+        #endregion
+
+        #endregion
     }
-    #endregion
 }
